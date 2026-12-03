@@ -281,6 +281,18 @@
       cursor: default;
     }
 
+    .game-launch-btn {
+      background: linear-gradient(135deg, rgba(76, 201, 240, 0.22), rgba(157, 78, 221, 0.28));
+      color: #ffffff;
+      border: 1px solid rgba(76, 201, 240, 0.45);
+      box-shadow: 0 6px 20px rgba(76, 201, 240, 0.18);
+      display: none;
+    }
+
+    .game-launch-btn:active {
+      transform: scale(0.98);
+    }
+
     .share-btn {
       background: rgba(255, 209, 102, 0.1);
       color: var(--gold);
@@ -318,20 +330,234 @@
       75% { transform: translate(-4px, -2px) rotate(-1.5deg); }
       90% { transform: translate(4px, 2px) rotate(1.5deg); }
     }
+
+    /* Модальный экран мини-игры "Ловец Звёзд" */
+    .game-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 11, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .game-modal.open {
+      display: flex;
+    }
+
+    .game-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: min(600px, 88dvh);
+      background: radial-gradient(circle at top, #180d36 0%, #05050b 85%);
+      border-radius: 20px;
+      border: 1px solid rgba(76, 201, 240, 0.28);
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(157, 78, 221, 0.28);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+    }
+
+    .stat-box {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffd166;
+      white-space: nowrap;
+    }
+
+    .lives-box {
+      font-size: 15px;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .game-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pause-toggle-btn,
+    .close-game-btn {
+      width: auto;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .pause-toggle-btn {
+      border: 1px solid rgba(76, 201, 240, 0.4);
+      background: rgba(76, 201, 240, 0.14);
+      color: #f3efff;
+    }
+
+    .close-game-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #d6d0ea;
+    }
+
+    .game-canvas {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -50px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 24px;
+      pointer-events: none;
+    }
+
+    .item-normal {
+      background: radial-gradient(circle, #ffd166 25%, #f72585 100%);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.75);
+    }
+
+    .item-gold {
+      background: radial-gradient(circle, #ffffff 15%, #ffd166 100%);
+      box-shadow: 0 0 20px #ffffff;
+      border: 2px solid #fff;
+    }
+
+    .item-bomb {
+      background: radial-gradient(circle, #ff4d6d 20%, #590d22 100%);
+      box-shadow: 0 0 16px rgba(255, 77, 109, 0.85);
+    }
+
+    .hand-catcher {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(157, 78, 221, 0.35), rgba(76, 201, 240, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 20px rgba(76, 201, 240, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 32px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 5, 11, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 26px;
+      text-align: center;
+      z-index: 20;
+    }
+
+    .overlay-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: #ffd166;
+      margin-bottom: 8px;
+    }
+
+    .overlay-sub {
+      font-size: 14.5px;
+      color: #d6d0ea;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .overlay-score {
+      font-size: 19px;
+      font-weight: 700;
+      color: #f3efff;
+      margin-bottom: 20px;
+    }
+
+    .game-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .game-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-continue {
+      background: linear-gradient(135deg, #ffd166 0%, #ff7b00 50%, #f72585 100%);
+      color: #05050b;
+      font-size: 17px;
+      font-weight: 800;
+      border: none;
+      box-shadow: 0 0 24px rgba(255, 209, 102, 0.65), 0 6px 18px rgba(247, 37, 133, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .btn-resume-round {
+      background: rgba(76, 201, 240, 0.18);
+      color: #f3efff;
+      border: 1px solid rgba(76, 201, 240, 0.45);
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .btn-restart {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ece8f8;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
   </style>
   <!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-    (function(m,e,t,r,i,k,a){
-        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-        m[i].l=1*new Date();
-        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114854109', 'ym');
+  <script type="text/javascript">
+      (function(m,e,t,r,i,k,a){
+          m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+          m[i].l=1*new Date();
+          for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+          k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+      })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114854109', 'ym');
 
-    ym(114854109, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/114854109" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
+      ym(114854109, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+  </script>
+  <noscript><div><img src="https://mc.yandex.ru/watch/114854109" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+  <!-- /Yandex.Metrika counter -->
 </head>
 <body>
 
@@ -355,12 +581,41 @@
   </main>
 
   <section class="controls">
-    <button class="primary-btn" id="actionBtn">Узнать Знак Дня</button>
-    <button class="share-btn" id="shareBtn">✦ Поделиться знаком</button>
+    <button class="primary-btn" id="actionBtn" type="button">Узнать Знак Дня</button>
+    <button class="game-launch-btn" id="gameLaunchBtn" type="button">✦ Ловец звёзд</button>
+    <button class="share-btn" id="shareBtn" type="button">✦ Поделиться знаком</button>
     <a class="channel-link" id="channelLink" href="https://t.me/goroskopix" target="_blank" rel="noopener noreferrer">
       ✨ Ежедневный гороскоп в канале
     </a>
   </section>
+
+  <!-- Модальное окно мини-игры "Ловец Звёзд" -->
+  <div class="game-modal" id="gameModal" aria-hidden="true">
+    <div class="game-wrapper">
+      <div class="game-header">
+        <div class="stat-box">Очки: <span id="score">0</span></div>
+        <div class="lives-box" id="lives">❤️❤️❤️</div>
+        <div class="game-header-actions">
+          <button class="pause-toggle-btn" id="pause-btn" type="button">Пауза</button>
+          <button class="close-game-btn" id="close-game-btn" type="button" aria-label="Закрыть игру">✕</button>
+        </div>
+      </div>
+
+      <div class="game-canvas" id="canvas">
+        <div class="hand-catcher" id="hand">🖐️</div>
+      </div>
+
+      <div class="overlay-screen" id="overlay">
+        <div class="overlay-title" id="overlay-title">Пауза</div>
+        <div class="overlay-sub" id="overlay-sub">Раунд остановлен.</div>
+        <div class="overlay-score">Поймано очков: <span id="final-score">0</span></div>
+
+        <a class="game-btn btn-continue" id="continue-link" href="https://minethestone.com/ru/?ref=mep6zg6y" target="_blank" rel="noopener noreferrer">Продолжить</a>
+        <button class="game-btn btn-resume-round" id="resume-round-btn" type="button">Вернуться в раунд</button>
+        <button class="game-btn btn-restart" id="restart-round-btn" type="button">Начать заново</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const PREDICTIONS = [
@@ -527,9 +782,11 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const BOT_URL = 'https://t.me/orakul_znak_bot';
     const CHANNEL_URL = 'https://t.me/goroskopix';
+    const REF_URL = 'https://minethestone.com/ru/?ref=mep6zg6y';
 
     const ball = document.getElementById('ball');
     const actionBtn = document.getElementById('actionBtn');
+    const gameLaunchBtn = document.getElementById('gameLaunchBtn');
     const shareBtn = document.getElementById('shareBtn');
     const channelLink = document.getElementById('channelLink');
     const predictionText = document.getElementById('predictionText');
@@ -595,11 +852,27 @@
       return `${minutes} мин`;
     }
 
+    function resetBallToStart() {
+      try {
+        localStorage.removeItem(STORAGE_KEY_LAST_TS);
+        localStorage.removeItem(STORAGE_KEY_TODAY_TEXT);
+      } catch (_) {}
+      eight.classList.remove('hidden');
+      predictionText.textContent = '';
+      predictionText.classList.remove('visible');
+      shareBtn.style.display = 'none';
+      gameLaunchBtn.style.display = 'none';
+      actionBtn.disabled = isAnimating;
+      actionBtn.textContent = 'Узнать Знак Дня';
+      statusNote.textContent = 'Доступен 1 знак на ближайшие 24 часа';
+    }
+
     function showPredictionState(text, locked) {
       eight.classList.add('hidden');
       predictionText.textContent = text;
       predictionText.classList.add('visible');
       shareBtn.style.display = 'flex';
+      gameLaunchBtn.style.display = 'flex';
 
       if (locked) {
         const remaining = getRemainingCooldownMs();
@@ -616,8 +889,14 @@
     }
 
     function syncState() {
-      const remaining = getRemainingCooldownMs();
+      const rawTs = localStorage.getItem(STORAGE_KEY_LAST_TS);
       const savedText = localStorage.getItem(STORAGE_KEY_TODAY_TEXT);
+      const remaining = getRemainingCooldownMs();
+
+      if (rawTs && remaining === 0) {
+        resetBallToStart();
+        return false;
+      }
 
       if (remaining > 0 && savedText) {
         showPredictionState(savedText, true);
@@ -626,6 +905,7 @@
 
       actionBtn.disabled = isAnimating;
       actionBtn.textContent = 'Узнать Знак Дня';
+      gameLaunchBtn.style.display = 'none';
       statusNote.textContent = 'Доступен 1 знак на ближайшие 24 часа';
       return false;
     }
@@ -695,7 +975,285 @@
       }
     });
 
+    // --- Мини-игра "Ловец Звёзд" ---
+    const MAX_LIVES = 3;
+
+    let score = 0;
+    let lives = MAX_LIVES;
+    let isPaused = false;
+    let outOfLives = false;
+    let items = [];
+    let spawnTimer = null;
+    let animFrame = null;
+    let lastTime = 0;
+
+    const gameModal = document.getElementById('gameModal');
+    const closeGameBtn = document.getElementById('close-game-btn');
+    const canvas = document.getElementById('canvas');
+    const hand = document.getElementById('hand');
+    const scoreEl = document.getElementById('score');
+    const livesEl = document.getElementById('lives');
+    const pauseBtn = document.getElementById('pause-btn');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlaySub = document.getElementById('overlay-sub');
+    const finalScoreEl = document.getElementById('final-score');
+    const continueLink = document.getElementById('continue-link');
+    const resumeRoundBtn = document.getElementById('resume-round-btn');
+    const restartRoundBtn = document.getElementById('restart-round-btn');
+
+    function openRefLink(url) {
+      if (tg && typeof tg.openLink === 'function') {
+        tg.openLink(url);
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function startLoops() {
+      clearInterval(spawnTimer);
+      if (animFrame) cancelAnimationFrame(animFrame);
+      lastTime = 0;
+      spawnTimer = setInterval(spawnFallingItem, 600);
+      animFrame = requestAnimationFrame(gameLoop);
+    }
+
+    function stopLoops() {
+      clearInterval(spawnTimer);
+      if (animFrame) cancelAnimationFrame(animFrame);
+      animFrame = null;
+    }
+
+    function showOverlay({ titleText, subText, showResumeBtn }) {
+      isPaused = true;
+      stopLoops();
+      pauseBtn.textContent = 'Играть';
+      overlayTitle.textContent = titleText;
+      overlaySub.textContent = subText;
+      finalScoreEl.textContent = score;
+      resumeRoundBtn.style.display = showResumeBtn ? 'block' : 'none';
+      overlay.style.display = 'flex';
+    }
+
+    function togglePause() {
+      if (isPaused) {
+        resumeGame();
+      } else {
+        showOverlay({
+          titleText: 'Пауза',
+          subText: 'Нажми «Продолжить», чтобы перейти по ссылке',
+          showResumeBtn: true
+        });
+      }
+    }
+
+    function resumeGame() {
+      if (outOfLives || lives <= 0) {
+        lives = 1;
+        outOfLives = false;
+        renderLives();
+
+        const halfHeight = canvas.clientHeight * 0.55;
+        items = items.filter((it) => {
+          if (it.isBomb && it.y > halfHeight) {
+            it.el.remove();
+            return false;
+          }
+          return true;
+        });
+      }
+
+      isPaused = false;
+      pauseBtn.textContent = 'Пауза';
+      overlay.style.display = 'none';
+      startLoops();
+    }
+
+    continueLink.addEventListener('click', function(e) {
+      e.preventDefault();
+      openRefLink(REF_URL);
+
+      showOverlay({
+        titleText: 'Раунд на паузе',
+        subText: 'Ссылка открыта. Нажми «Вернуться в раунд», чтобы продолжить со своим счётом',
+        showResumeBtn: true
+      });
+    });
+
+    function setHandPosition(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const handWidth = hand.offsetWidth || 84;
+      let x = clientX - rect.left;
+      const minX = handWidth / 2 + 6;
+      const maxX = rect.width - handWidth / 2 - 6;
+      if (x < minX) x = minX;
+      if (x > maxX) x = maxX;
+      hand.style.left = x + 'px';
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      if (gameModal.classList.contains('open') && !isPaused) {
+        setHandPosition(e.clientX);
+      }
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (gameModal.classList.contains('open') && !isPaused && e.touches.length > 0) {
+        setHandPosition(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    function renderLives() {
+      livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, MAX_LIVES - lives));
+    }
+
+    function spawnFallingItem() {
+      if (isPaused || !gameModal.classList.contains('open')) return;
+
+      const r = Math.random();
+      let type = 'item-normal';
+      let symbol = '⭐';
+      let points = 1;
+      let isBomb = false;
+
+      if (r > 0.82) {
+        type = 'item-gold';
+        symbol = '🌟';
+        points = 3;
+      } else if (r < 0.24) {
+        type = 'item-bomb';
+        symbol = '💥';
+        points = 0;
+        isBomb = true;
+      }
+
+      const el = document.createElement('div');
+      el.className = `falling-item ${type}`;
+      el.textContent = symbol;
+
+      const size = 46;
+      const maxLeft = Math.max(10, canvas.clientWidth - size - 10);
+      const x = 10 + Math.random() * maxLeft;
+      const y = -size;
+      const speed = 160 + Math.random() * 100;
+
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      canvas.appendChild(el);
+
+      items.push({ el, x, y, size, speed, points, isBomb });
+    }
+
+    function gameLoop(timestamp) {
+      if (isPaused || !gameModal.classList.contains('open')) return;
+
+      if (!lastTime || timestamp - lastTime > 100) {
+        lastTime = timestamp;
+      }
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      const handRect = hand.getBoundingClientRect();
+      const canvasRect = canvas.getBoundingClientRect();
+
+      const hLeft = handRect.left - canvasRect.left;
+      const hRight = handRect.right - canvasRect.left;
+      const hTop = handRect.top - canvasRect.top;
+      const hBottom = handRect.bottom - canvasRect.top;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.speed * dt;
+        it.el.style.top = it.y + 'px';
+
+        const iLeft = it.x;
+        const iRight = it.x + it.size;
+        const iTop = it.y;
+        const iBottom = it.y + it.size;
+
+        const caught =
+          iRight >= hLeft &&
+          iLeft <= hRight &&
+          iBottom >= hTop &&
+          iTop <= hBottom;
+
+        if (caught) {
+          if (it.isBomb) {
+            lives -= 1;
+            renderLives();
+            it.el.remove();
+            items.splice(i, 1);
+            if (lives <= 0) {
+              outOfLives = true;
+              showOverlay({
+                titleText: 'Жизни закончились',
+                subText: 'Нажми «Продолжить», чтобы перейти по ссылке',
+                showResumeBtn: false
+              });
+              return;
+            }
+            continue;
+          } else {
+            score += it.points;
+            scoreEl.textContent = score;
+          }
+          it.el.remove();
+          items.splice(i, 1);
+          continue;
+        }
+
+        if (it.y > canvas.clientHeight + 40) {
+          it.el.remove();
+          items.splice(i, 1);
+        }
+      }
+
+      animFrame = requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+      stopLoops();
+      items.forEach(it => it.el.remove());
+      items = [];
+
+      score = 0;
+      lives = MAX_LIVES;
+      isPaused = false;
+      outOfLives = false;
+
+      scoreEl.textContent = score;
+      renderLives();
+      pauseBtn.textContent = 'Пауза';
+      resumeRoundBtn.style.display = 'none';
+      overlay.style.display = 'none';
+
+      hand.style.left = '50%';
+      startLoops();
+    }
+
+    function openGameModal() {
+      gameModal.classList.add('open');
+      gameModal.setAttribute('aria-hidden', 'false');
+      startGame();
+    }
+
+    function closeGameModal() {
+      stopLoops();
+      isPaused = true;
+      gameModal.classList.remove('open');
+      gameModal.setAttribute('aria-hidden', 'true');
+      syncState();
+    }
+
+    gameLaunchBtn.addEventListener('click', openGameModal);
+    closeGameBtn.addEventListener('click', closeGameModal);
+    pauseBtn.addEventListener('click', togglePause);
+    resumeRoundBtn.addEventListener('click', resumeGame);
+    restartRoundBtn.addEventListener('click', startGame);
+
     syncState();
+    setInterval(syncState, 30000);
   </script>
 </body>
 </html>
