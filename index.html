@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Оракул Судьбы</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-deep: #06040d;
+      --text-main: #f8f7ff;
+      --text-muted: #b8b2d8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(157, 78, 221, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(76, 201, 240, 0.16), transparent 50%),
+        radial-gradient(circle at 50% 45%, #190d33 0%, #090514 65%, #04020a 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .cosmos {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .nebula {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.35;
+      animation: driftNebula 18s ease-in-out infinite alternate;
+    }
+
+    .nebula.one {
+      top: -120px;
+      left: -110px;
+      background: radial-gradient(circle, #7b2cbf, transparent 70%);
+    }
+
+    .nebula.two {
+      bottom: -140px;
+      right: -110px;
+      background: radial-gradient(circle, #3a0ca3, transparent 70%);
+      animation-duration: 24s;
+      animation-direction: alternate-reverse;
+    }
+
+    @keyframes driftNebula {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 25px) scale(1.12); }
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.85); }
+      50% { opacity: var(--max-op, 0.9); transform: scale(1.25); }
+    }
+
+    header,
+    .stage,
+    .controls,
+    footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      text-align: center;
+      max-width: 360px;
+    }
+
+    h1 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(135deg, #ffffff 10%, #d8b4fe 55%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .stage {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    .aura {
+      position: absolute;
+      width: 265px;
+      height: 265px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.35) 0%, rgba(76, 201, 240, 0.12) 55%, transparent 72%);
+      filter: blur(12px);
+      animation: pulseAura 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(0.96); opacity: 0.75; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .rune-ring {
+      position: absolute;
+      width: 282px;
+      height: 282px;
+      border-radius: 50%;
+      border: 1px dashed rgba(216, 180, 254, 0.35);
+      box-shadow: inset 0 0 18px rgba(157, 78, 221, 0.18);
+      animation: spinRing 32s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .ball-container {
+      position: relative;
+      width: 238px;
+      height: 238px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+
+    .ball-container:hover:not(.locked) {
+      transform: scale(1.03);
+    }
+
+    .ball-container:active:not(.locked) {
+      transform: scale(0.97);
+    }
+
+    .ball {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34) 0%, rgba(196, 181, 253, 0.16) 18%, transparent 38%),
+        radial-gradient(circle at 72% 78%, rgba(76, 201, 240, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, #3c1361 0%, #16092e 58%, #05020c 100%);
+      box-shadow:
+        inset -16px -18px 34px rgba(0, 0, 0, 0.92),
+        inset 10px 10px 24px rgba(216, 180, 254, 0.22),
+        0 18px 40px rgba(0, 0, 0, 0.75),
+        0 0 45px rgba(138, 43, 226, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ball::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(168, 85, 247, 0.22) 90deg,
+        transparent 180deg,
+        rgba(76, 201, 240, 0.18) 270deg,
+        transparent 360deg
+      );
+      animation: swirl 14s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes swirl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .glare {
+      position: absolute;
+      top: 10%;
+      left: 15%;
+      width: 70px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.02));
+      transform: rotate(-32deg);
+      filter: blur(1.5px);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .window {
+      position: relative;
+      z-index: 3;
+      width: 164px;
+      height: 164px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, #140a2b 0%, #070312 80%, #030108 100%);
+      border: 1.5px solid rgba(216, 180, 254, 0.5);
+      box-shadow:
+        inset 0 0 26px rgba(0, 0, 0, 0.96),
+        0 0 22px rgba(157, 78, 221, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .sigil {
+      font-size: 40px;
+      color: rgba(246, 189, 96, 0.8);
+      text-shadow: 0 0 18px rgba(246, 189, 96, 0.6);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .sigil.hidden {
+      opacity: 0;
+      transform: scale(0.6);
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .prediction-text {
+      font-size: 12.5px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.95),
+        0 0 12px rgba(192, 132, 252, 0.65);
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      max-height: 126px;
+      overflow-y: auto;
+    }
+
+    .prediction-text.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .shake {
+      animation: mysticShake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes mysticShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-5px, -3px) rotate(-4deg); }
+      30% { transform: translate(6px, 2px) rotate(4deg); }
+      45% { transform: translate(-6px, 3px) rotate(-5deg); }
+      60% { transform: translate(5px, -2px) rotate(3deg); }
+      75% { transform: translate(-3px, 2px) rotate(-2deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-3d {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 15px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+    }
+
+    .btn-primary-3d {
+      background: linear-gradient(180deg, #b565f2 0%, #7b2cbf 55%, #5a189a 100%);
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.38),
+        inset 0 -3px 6px rgba(24, 4, 54, 0.65),
+        0 6px 0 #3c096c,
+        0 12px 24px rgba(123, 44, 191, 0.45);
+    }
+
+    .btn-primary-3d:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.45),
+        0 1px 0 #3c096c;
+    }
+
+    .btn-primary-3d:disabled {
+      background: linear-gradient(180deg, #3b354d 0%, #262233 100%);
+      color: #9690ad;
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.08),
+        0 3px 0 #15121d;
+      cursor: not-allowed;
+      transform: translateY(2px);
+    }
+
+    .btn-secondary-3d {
+      background: linear-gradient(180deg, #253b5e 0%, #16243d 60%, #0e1729 100%);
+      border-color: rgba(103, 232, 249, 0.28);
+      color: #e0f7ff;
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.24),
+        inset 0 -3px 6px rgba(4, 10, 22, 0.75),
+        0 5px 0 #09101f;
+    }
+
+    .btn-secondary-3d:active {
+      transform: translateY(4px);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.5),
+        0 1px 0 #09101f;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 13px;
+      color: #99f6e4;
+      min-height: 18px;
+    }
+
+    footer {
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0.75;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmos" id="cosmos">
+    <div class="nebula one"></div>
+    <div class="nebula two"></div>
+  </div>
+
+  <header>
+    <h1>Оракул Судьбы</h1>
+    <p class="subtitle">Нажми на шар — один знак на сутки</p>
+  </header>
+
+  <div class="stage">
+    <div class="aura"></div>
+    <div class="rune-ring"></div>
+    <div class="ball-container" id="ballContainer" role="button" tabindex="0" aria-label="Шар предсказаний">
+      <div class="ball" id="ball">
+        <div class="glare"></div>
+        <div class="window">
+          <span class="sigil" id="sigil">✦</span>
+          <div class="prediction-text" id="predictionText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-3d btn-primary-3d" id="actionBtn">Призвать знак</button>
+    <div class="status-note" id="statusNote"></div>
+    <button class="btn-3d btn-secondary-3d" id="shareBtn" style="display: none;">
+      Поделиться знаком
+    </button>
+  </div>
+
+  <footer>Возвращайся за новым знаком завтра</footer>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.expand();
+      tg.ready();
+    }
+
+    const cosmos = document.getElementById('cosmos');
+    for (let i = 0; i < 48; i++) {
+      const star = document.createElement('span');
+      star.className = 'star';
+      const size = (Math.random() * 2.2 + 1).toFixed(1);
+      star.style.width = `${size}px`;
+      star.style.height = `${size}px`;
+      star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+      star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+      star.style.setProperty('--dur', `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
+      star.style.setProperty('--max-op', `${(Math.random() * 0.6 + 0.35).toFixed(2)}`);
+      star.style.animationDelay = `${(Math.random() * 4).toFixed(1)}s`;
+      cosmos.appendChild(star);
+    }
+
+    const basePredictions = [
+      "Сегодня важнее довести одно дело до конца, чем начать три новых.",
+      "Не спеши с ответом — пауза сегодня сэкономит силы и деньги.",
+      "Обрати внимание на деталь, которую другие пропустили мимо.",
+      "День подходит для спокойного разговора без лишних эмоций.",
+      "Сначала разберись с главной задачей дня, остальное подождёт.",
+      "Полезно отсечь лишнее: задачи, обещания или суету.",
+      "Интуиция подскажет верно, но проверь цифры перед решением.",
+      "Не трать энергию на спор, который ничего не меняет.",
+      "Маленький точный шаг сегодня даст больше, чем резкий рывок.",
+      "Побереги силы к вечеру — завтра понадобится ясная голова.",
+      "Старая идея сработает, если подать её иначе.",
+      "Будь внимателен к мелочам в договорённостях и переписке.",
+      "Сегодня полезно навести порядок вокруг себя — станет легче думать.",
+      "Не ищи подвох там, где всё складывается просто и вовремя.",
+      "Сделай то, что давно откладывал из-за мелкого сомнения.",
+      "Хороший день, чтобы закрыть старый хвост и выдохнуть.",
+      "Не бери на себя чужие дедлайны, если не хватает ресурса.",
+      "Сначала посмотри на факты, потом делай выводы.",
+      "Сегодня лучше слушать внимательнее, чем говорить громче.",
+      "Простой план на бумаге спасёт от лишней суеты.",
+      "Отложи спонтанные траты хотя бы до вечера.",
+      "Опора сегодня в регулярности, а не в рывках.",
+      "Если дело буксует — смени угол атаки, а не дави сильнее.",
+      "Удели полчаса телу и отдыху без экрана перед глазами.",
+      "Честный вопрос самому себе сэкономит неделю метаний.",
+      "Сегодня выигрывает тот, кто не торопится с выводами.",
+      "Проверь настройки и мелочи заранее — это снимет напряжение.",
+      "Один ясный разговор решит то, что копилось днями.",
+      "Не распыляйся: выбери две вещи на сегодня и сделай их.",
+      "Спокойный темп сегодня приведёт к нужному результату."
+    ];
+
+    const extraAngles = [
+      "Держи фокус на одном шаге прямо сейчас.",
+      "Проверь детали перед тем, как сказать «да».",
+      "Не торопись — время сегодня работает на тебя.",
+      "Оставь запас сил на вторую половину дня.",
+      "Сначала порядок внутри дел, потом новые задачи.",
+      "Сверься с реальными сроками, а не с ожиданиями.",
+      "Меньше лишних слов — больше точных действий.",
+      "Дай ситуации дозреть, не подгоняй её насильно.",
+      "Закрой мелкий вопрос, чтобы освободить голову.",
+      "Сделай проще там, где ты сам усложнил.",
+      "Посмотри на задачу глазами человека со стороны.",
+      "Не поддавайся чужой спешке — иди своим шагом.",
+      "Перепроверь цифры и условия ещё раз.",
+      "Сделай короткую паузу, прежде чем отправлять ответ.",
+      "Выбери то, что принесёт пользу через месяц, а не через минуту.",
+      "Убери лишний шум вокруг рабочего места или телефона.",
+      "Не спорь ради самолюбия — береги нервы.",
+      "Зафиксируй договорённости коротко и понятно.",
+      "Позволь себе не знать всего сразу.",
+      "Сделай первый маленький шаг без идеальной подготовки.",
+      "Оцени, что реально в твоей зоне контроля сегодня.",
+      "Не тащи старую обиду в сегодняшний день.",
+      "Дай себе право на передышку без чувства вины.",
+      "Сначала выполни обещанное себе, потом остальным.",
+      "Будь точен в мелочах — там кроется разница.",
+      "Не мешай хорошему процессу лишними правками.",
+      "Сфокусируйся на том, что можно завершить сегодня.",
+      "Поговори прямо, без намёков и догадок.",
+      "Оставь место для манёвра, не забивай день под завязку.",
+      "Доверься опыту, который уже проверен делом.",
+      "Не ищи сложный обход, если есть прямой путь.",
+      "Отметь то, что уже получилось — это даёт опору.",
+      "Избегай лишних обещаний, которые трудно сдержать.",
+      "Посмотри, где ты тратишь внимание впустую.",
+      "Сделай паузу и вдохни глубже перед важным шагом.",
+      "Сегодня важнее точность, чем скорость.",
+      "Не принимай чужое настроение на свой счёт.",
+      "Разложи всё по полочкам — станет спокойнее.",
+      "Оставь вчерашние тревоги во вчерашнем дне.",
+      "Сделай шаг навстречу тому, что давно назрело."
+    ];
+
+    const predictions = [];
+    for (let i = 0; i < 150; i++) {
+      if (i < basePredictions.length) {
+        predictions.push(basePredictions[i]);
+      } else {
+        const base = basePredictions[i % basePredictions.length];
+        const tip = extraAngles[i % extraAngles.length];
+        predictions.push(`${base} ${tip}`);
+      }
+    }
+
+    const ballContainer = document.getElementById('ballContainer');
+    const ball = document.getElementById('ball');
+    const sigil = document.getElementById('sigil');
+    const predictionText = document.getElementById('predictionText');
+    const actionBtn = document.getElementById('actionBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const statusNote = document.getElementById('statusNote');
+
+    const userId = tg?.initDataUnsafe?.user?.id || 'guest_user';
+
+    function getTodayKey() {
+      return new Date().toLocaleDateString('sv');
+    }
+
+    function getDeckOrder() {
+      const key = `oracle_deck_${userId}`;
+      let raw = localStorage.getItem(key);
+      if (!raw) {
+        const indices = Array.from({ length: predictions.length }, (_, idx) => idx);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        raw = JSON.stringify(indices);
+        localStorage.setItem(key, raw);
+      }
+      return JSON.parse(raw);
+    }
+
+    function pickNextUniquePrediction() {
+      const deck = getDeckOrder();
+      const pointerKey = `oracle_ptr_${userId}`;
+      let ptr = parseInt(localStorage.getItem(pointerKey) || '0', 10);
+      if (Number.isNaN(ptr) || ptr >= deck.length) {
+        ptr = 0;
+      }
+      const phraseIndex = deck[ptr];
+      localStorage.setItem(pointerKey, String(ptr + 1));
+      return predictions[phraseIndex];
+    }
+
+    function renderPrediction(text, animate = true) {
+      sigil.classList.add('hidden');
+      predictionText.textContent = text;
+      predictionText.classList.remove('show');
+
+      if (animate) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            predictionText.classList.add('show');
+          });
+        });
+      } else {
+        predictionText.classList.add('show');
+      }
+    }
+
+    function setLockedState() {
+      ballContainer.classList.add('locked');
+      actionBtn.disabled = true;
+      actionBtn.textContent = "Знак уже получен";
+      statusNote.textContent = "Следующий знак откроется завтра";
+      shareBtn.style.display = "flex";
+    }
+
+    function setUnlockedState() {
+      ballContainer.classList.remove('locked');
+      actionBtn.disabled = false;
+      actionBtn.textContent = "Призвать знак";
+      statusNote.textContent = "";
+      shareBtn.style.display = "none";
+      predictionText.classList.remove('show');
+      predictionText.textContent = "";
+      sigil.classList.remove('hidden');
+    }
+
+    function checkDailyLimit() {
+      const lastDate = localStorage.getItem(`oracle_date_${userId}`);
+      const today = getTodayKey();
+
+      if (lastDate === today) {
+        const saved = localStorage.getItem(`oracle_text_${userId}`);
+        if (saved) {
+          renderPrediction(saved, false);
+        }
+        setLockedState();
+      } else {
+        setUnlockedState();
+      }
+    }
+
+    function summonPrediction() {
+      if (actionBtn.disabled) return;
+
+      actionBtn.disabled = true;
+      ballContainer.classList.add('locked');
+      actionBtn.textContent = "Шар читает потоки...";
+      statusNote.textContent = "";
+      ball.classList.remove('shake');
+      void ball.offsetWidth;
+      ball.classList.add('shake');
+
+      setTimeout(() => {
+        ball.classList.remove('shake');
+        const chosen = pickNextUniquePrediction();
+        renderPrediction(chosen, true);
+
+        const today = getTodayKey();
+        localStorage.setItem(`oracle_date_${userId}`, today);
+        localStorage.setItem(`oracle_text_${userId}`, chosen);
+
+        setLockedState();
+
+        if (tg?.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred('success');
+        }
+      }, 900);
+    }
+
+    shareBtn.addEventListener('click', () => {
+      const currentText = predictionText.textContent.trim();
+      if (!currentText) return;
+      const shareText = `✦ Знак дня от Оракула: «${currentText}»`;
+      const shareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(shareText)}`;
+
+      if (tg) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      }
+    });
+
+    ballContainer.addEventListener('click', summonPrediction);
+    ballContainer.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        summonPrediction();
+      }
+    });
+    actionBtn.addEventListener('click', summonPrediction);
+
+    checkDailyLimit();
+  </script>
+</body>
+</html>
