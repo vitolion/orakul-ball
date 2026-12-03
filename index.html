@@ -38,7 +38,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 24px 18px 28px;
+      padding: 22px 18px 24px;
       position: relative;
       overflow-x: hidden;
     }
@@ -102,13 +102,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 14px 0;
+      margin: 12px 0;
     }
 
     .ball-container {
       position: relative;
-      width: 276px;
-      height: 276px;
+      width: 264px;
+      height: 264px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -173,8 +173,8 @@
 
     .window {
       position: relative;
-      width: 174px;
-      height: 174px;
+      width: 168px;
+      height: 168px;
       border-radius: 50%;
       background: radial-gradient(circle at 50% 45%, #160d2e 0%, #070510 72%, #020206 100%);
       border: 2px solid rgba(255, 209, 102, 0.32);
@@ -191,7 +191,7 @@
 
     .eight {
       position: absolute;
-      font-size: 76px;
+      font-size: 74px;
       font-weight: 700;
       line-height: 1;
       color: rgba(255, 209, 102, 0.16);
@@ -216,7 +216,7 @@
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.65s ease, transform 0.65s ease;
-      max-height: 138px;
+      max-height: 134px;
       overflow-y: auto;
       scrollbar-width: none;
     }
@@ -231,7 +231,7 @@
     }
 
     .status-note {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 12px;
       color: var(--text-muted);
       text-align: center;
@@ -243,17 +243,23 @@
       max-width: 340px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
-    button {
+    button,
+    .channel-link {
       width: 100%;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-radius: 14px;
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.25s ease, opacity 0.25s ease, background 0.25s ease;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .primary-btn {
@@ -285,6 +291,18 @@
     .share-btn:active {
       transform: scale(0.98);
       background: rgba(255, 209, 102, 0.18);
+    }
+
+    .channel-link {
+      background: rgba(76, 201, 240, 0.09);
+      color: #d7f5ff;
+      border: 1px solid rgba(76, 201, 240, 0.28);
+      font-size: 14px;
+    }
+
+    .channel-link:active {
+      transform: scale(0.98);
+      background: rgba(76, 201, 240, 0.16);
     }
 
     .shake {
@@ -326,6 +344,9 @@
   <section class="controls">
     <button class="primary-btn" id="actionBtn">Узнать Знак Дня</button>
     <button class="share-btn" id="shareBtn">✦ Поделиться знаком</button>
+    <a class="channel-link" id="channelLink" href="https://t.me/goroskopix" target="_blank" rel="noopener noreferrer">
+      ✨ Ежедневный гороскоп в канале
+    </a>
   </section>
 
   <script>
@@ -492,10 +513,12 @@
     const STORAGE_KEY_DECK = 'orakul_ball_deck_v1';
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     const BOT_URL = 'https://t.me/orakul_znak_bot';
+    const CHANNEL_URL = 'https://t.me/goroskopix';
 
     const ball = document.getElementById('ball');
     const actionBtn = document.getElementById('actionBtn');
     const shareBtn = document.getElementById('shareBtn');
+    const channelLink = document.getElementById('channelLink');
     const predictionText = document.getElementById('predictionText');
     const eight = document.getElementById('eight');
     const statusNote = document.getElementById('statusNote');
@@ -563,7 +586,7 @@
       eight.classList.add('hidden');
       predictionText.textContent = text;
       predictionText.classList.add('visible');
-      shareBtn.style.display = 'block';
+      shareBtn.style.display = 'flex';
 
       if (locked) {
         const remaining = getRemainingCooldownMs();
@@ -657,6 +680,13 @@
       }
 
       window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+    });
+
+    channelLink.addEventListener('click', (event) => {
+      if (tg && typeof tg.openTelegramLink === 'function') {
+        event.preventDefault();
+        tg.openTelegramLink(CHANNEL_URL);
+      }
     });
 
     syncState();
