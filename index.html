@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
   <title>Оракул Судьбы</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-deep: #06040d;
-      --text-main: #f8f7ff;
-      --text-muted: #b8b2d8;
+      --bg-deep: #05050b;
+      --bg-nebula: #180d36;
+      --text-main: #f3efff;
+      --text-muted: #a89bc9;
+      --accent-purple: #9d4edd;
+      --accent-violet: #6a11cb;
+      --accent-cyan: #4cc9f0;
+      --gold: #ffd166;
     }
 
     * {
@@ -17,282 +22,220 @@
       margin: 0;
       padding: 0;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      min-height: 100vh;
       background:
-        radial-gradient(circle at 20% 15%, rgba(157, 78, 221, 0.24), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(76, 201, 240, 0.16), transparent 50%),
-        radial-gradient(circle at 50% 45%, #190d33 0%, #090514 65%, #04020a 100%);
+        radial-gradient(circle at 50% 25%, rgba(123, 44, 191, 0.28) 0%, transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(76, 201, 240, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-nebula) 0%, var(--bg-deep) 100%);
       color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 20px 16px;
-      overflow-x: hidden;
+      padding: 24px 18px 28px;
       position: relative;
+      overflow-x: hidden;
     }
 
-    .cosmos {
+    body::before {
+      content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.75), transparent),
+        radial-gradient(1.5px 1.5px at 28% 72%, rgba(255, 209, 102, 0.65), transparent),
+        radial-gradient(1px 1px at 46% 34%, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(2px 2px at 68% 15%, rgba(76, 201, 240, 0.65), transparent),
+        radial-gradient(1px 1px at 82% 58%, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 91% 27%, rgba(255, 209, 102, 0.55), transparent),
+        radial-gradient(1px 1px at 21% 90%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 63% 84%, rgba(199, 125, 255, 0.6), transparent);
+      opacity: 0.85;
       z-index: 0;
-      overflow: hidden;
-    }
-
-    .nebula {
-      position: absolute;
-      width: 420px;
-      height: 420px;
-      border-radius: 50%;
-      filter: blur(75px);
-      opacity: 0.35;
-      animation: driftNebula 18s ease-in-out infinite alternate;
-    }
-
-    .nebula.one {
-      top: -120px;
-      left: -110px;
-      background: radial-gradient(circle, #7b2cbf, transparent 70%);
-    }
-
-    .nebula.two {
-      bottom: -140px;
-      right: -110px;
-      background: radial-gradient(circle, #3a0ca3, transparent 70%);
-      animation-duration: 24s;
-      animation-direction: alternate-reverse;
-    }
-
-    @keyframes driftNebula {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(35px, 25px) scale(1.12); }
-    }
-
-    .star {
-      position: absolute;
-      border-radius: 50%;
-      background: #ffffff;
-      animation: twinkle var(--dur, 4s) ease-in-out infinite;
-    }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.2; transform: scale(0.85); }
-      50% { opacity: var(--max-op, 0.9); transform: scale(1.25); }
     }
 
     header,
     .stage,
-    .controls,
-    footer {
+    .controls {
       position: relative;
       z-index: 1;
     }
 
     header {
       text-align: center;
-      max-width: 360px;
+      max-width: 380px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.9;
+      margin-bottom: 6px;
     }
 
     h1 {
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      background: linear-gradient(135deg, #ffffff 10%, #d8b4fe 55%, #67e8f9 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(157, 78, 221, 0.85), 0 0 32px rgba(255, 209, 102, 0.25);
+      margin-bottom: 8px;
     }
 
     .subtitle {
       font-size: 13.5px;
+      line-height: 1.45;
       color: var(--text-muted);
-      line-height: 1.35;
     }
 
     .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0;
+    }
+
+    .ball-container {
       position: relative;
-      width: 290px;
-      height: 290px;
+      width: 276px;
+      height: 276px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 12px 0;
+      cursor: pointer;
+      transition: transform 0.25s ease;
     }
 
-    .aura {
+    .ball-container:hover {
+      transform: scale(1.015);
+    }
+
+    .ball-container:active {
+      transform: scale(0.97);
+    }
+
+    .ball-aura {
       position: absolute;
-      width: 265px;
-      height: 265px;
+      width: 114%;
+      height: 114%;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(157, 78, 221, 0.35) 0%, rgba(76, 201, 240, 0.12) 55%, transparent 72%);
-      filter: blur(12px);
+      background: radial-gradient(circle, rgba(157, 78, 221, 0.34) 0%, rgba(76, 201, 240, 0.08) 55%, transparent 72%);
+      filter: blur(10px);
       animation: pulseAura 4.5s ease-in-out infinite;
       pointer-events: none;
     }
 
     @keyframes pulseAura {
-      0%, 100% { transform: scale(0.96); opacity: 0.75; }
-      50% { transform: scale(1.06); opacity: 1; }
+      0%, 100% { transform: scale(0.97); opacity: 0.75; }
+      50% { transform: scale(1.05); opacity: 1; }
     }
 
-    .rune-ring {
-      position: absolute;
-      width: 282px;
-      height: 282px;
-      border-radius: 50%;
-      border: 1px dashed rgba(216, 180, 254, 0.35);
-      box-shadow: inset 0 0 18px rgba(157, 78, 221, 0.18);
-      animation: spinRing 32s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes spinRing {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .ball-container {
+    .ball-sphere {
       position: relative;
-      width: 238px;
-      height: 238px;
-      border-radius: 50%;
-      cursor: pointer;
-      transition: transform 0.25s ease;
-    }
-
-    .ball-container:hover:not(.locked) {
-      transform: scale(1.03);
-    }
-
-    .ball-container:active:not(.locked) {
-      transform: scale(0.97);
-    }
-
-    .ball {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      position: relative;
-      overflow: hidden;
       background:
-        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.34) 0%, rgba(196, 181, 253, 0.16) 18%, transparent 38%),
-        radial-gradient(circle at 72% 78%, rgba(76, 201, 240, 0.25) 0%, transparent 45%),
-        radial-gradient(circle at 50% 45%, #3c1361 0%, #16092e 58%, #05020c 100%);
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.38) 0%, rgba(199, 125, 255, 0.28) 18%, rgba(60, 9, 108, 0.92) 56%, rgba(8, 6, 18, 0.99) 100%);
       box-shadow:
-        inset -16px -18px 34px rgba(0, 0, 0, 0.92),
-        inset 10px 10px 24px rgba(216, 180, 254, 0.22),
-        0 18px 40px rgba(0, 0, 0, 0.75),
-        0 0 45px rgba(138, 43, 226, 0.45);
+        0 18px 45px rgba(0, 0, 0, 0.8),
+        0 0 36px rgba(157, 78, 221, 0.45),
+        inset -16px -18px 34px rgba(0, 0, 0, 0.85),
+        inset 12px 12px 24px rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
 
-    .ball::after {
+    .ball-sphere::after {
       content: "";
       position: absolute;
-      inset: -20%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        rgba(168, 85, 247, 0.22) 90deg,
-        transparent 180deg,
-        rgba(76, 201, 240, 0.18) 270deg,
-        transparent 360deg
-      );
-      animation: swirl 14s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes swirl {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .glare {
-      position: absolute;
       top: 10%;
-      left: 15%;
-      width: 70px;
-      height: 38px;
+      left: 16%;
+      width: 46%;
+      height: 24%;
       border-radius: 50%;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.02));
-      transform: rotate(-32deg);
-      filter: blur(1.5px);
-      z-index: 4;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+      transform: rotate(-28deg);
       pointer-events: none;
     }
 
     .window {
       position: relative;
-      z-index: 3;
-      width: 164px;
-      height: 164px;
+      width: 174px;
+      height: 174px;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 40%, #140a2b 0%, #070312 80%, #030108 100%);
-      border: 1.5px solid rgba(216, 180, 254, 0.5);
+      background: radial-gradient(circle at 50% 45%, #160d2e 0%, #070510 72%, #020206 100%);
+      border: 2px solid rgba(255, 209, 102, 0.32);
       box-shadow:
-        inset 0 0 26px rgba(0, 0, 0, 0.96),
-        0 0 22px rgba(157, 78, 221, 0.35);
+        inset 0 0 24px rgba(0, 0, 0, 0.95),
+        0 0 18px rgba(157, 78, 221, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
       text-align: center;
+      overflow: hidden;
     }
 
-    .sigil {
-      font-size: 40px;
-      color: rgba(246, 189, 96, 0.8);
-      text-shadow: 0 0 18px rgba(246, 189, 96, 0.6);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-
-    .sigil.hidden {
-      opacity: 0;
-      transform: scale(0.6);
+    .eight {
       position: absolute;
+      font-size: 76px;
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(255, 209, 102, 0.16);
+      text-shadow: 0 0 18px rgba(157, 78, 221, 0.4);
+      transition: opacity 0.4s ease, transform 0.4s ease;
       pointer-events: none;
     }
 
-    .prediction-text {
-      font-size: 12.5px;
-      line-height: 1.35;
-      font-weight: 600;
-      color: #ffffff;
-      text-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.95),
-        0 0 12px rgba(192, 132, 252, 0.65);
+    .eight.hidden {
       opacity: 0;
-      transform: translateY(6px) scale(0.95);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-      max-height: 126px;
+      transform: scale(0.75);
+    }
+
+    .prediction-text {
+      position: relative;
+      z-index: 2;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.42;
+      color: #f6f0ff;
+      text-shadow: 0 0 10px rgba(199, 125, 255, 0.65);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      max-height: 138px;
       overflow-y: auto;
+      scrollbar-width: none;
     }
 
-    .prediction-text.show {
+    .prediction-text::-webkit-scrollbar {
+      display: none;
+    }
+
+    .prediction-text.visible {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
-    .shake {
-      animation: mysticShake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes mysticShake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      15% { transform: translate(-5px, -3px) rotate(-4deg); }
-      30% { transform: translate(6px, 2px) rotate(4deg); }
-      45% { transform: translate(-6px, 3px) rotate(-5deg); }
-      60% { transform: translate(5px, -2px) rotate(3deg); }
-      75% { transform: translate(-3px, 2px) rotate(-2deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
+    .status-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 18px;
     }
 
     .controls {
@@ -300,371 +243,423 @@
       max-width: 340px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
-    .btn-3d {
+    button {
       width: 100%;
-      padding: 14px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 15px;
-      font-size: 15.5px;
-      font-weight: 700;
-      color: #ffffff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, opacity 0.25s ease, background 0.25s ease;
     }
 
-    .btn-primary-3d {
-      background: linear-gradient(180deg, #b565f2 0%, #7b2cbf 55%, #5a189a 100%);
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.38),
-        inset 0 -3px 6px rgba(24, 4, 54, 0.65),
-        0 6px 0 #3c096c,
-        0 12px 24px rgba(123, 44, 191, 0.45);
+    .primary-btn {
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      background: linear-gradient(135deg, #6a11cb 0%, #9d4edd 55%, #7b2cbf 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 22px rgba(123, 44, 191, 0.45);
     }
 
-    .btn-primary-3d:active:not(:disabled) {
-      transform: translateY(5px);
-      box-shadow:
-        inset 0 2px 4px rgba(0, 0, 0, 0.45),
-        0 1px 0 #3c096c;
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
-    .btn-primary-3d:disabled {
-      background: linear-gradient(180deg, #3b354d 0%, #262233 100%);
-      color: #9690ad;
+    .primary-btn:disabled {
+      background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.08);
-      box-shadow:
-        inset 0 1px 2px rgba(255, 255, 255, 0.08),
-        0 3px 0 #15121d;
-      cursor: not-allowed;
-      transform: translateY(2px);
+      color: #8b82a3;
+      box-shadow: none;
+      cursor: default;
     }
 
-    .btn-secondary-3d {
-      background: linear-gradient(180deg, #253b5e 0%, #16243d 60%, #0e1729 100%);
-      border-color: rgba(103, 232, 249, 0.28);
-      color: #e0f7ff;
-      box-shadow:
-        inset 0 2px 1px rgba(255, 255, 255, 0.24),
-        inset 0 -3px 6px rgba(4, 10, 22, 0.75),
-        0 5px 0 #09101f;
+    .share-btn {
+      background: rgba(255, 209, 102, 0.1);
+      color: var(--gold);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      display: none;
     }
 
-    .btn-secondary-3d:active {
-      transform: translateY(4px);
-      box-shadow:
-        inset 0 2px 4px rgba(0, 0, 0, 0.5),
-        0 1px 0 #09101f;
+    .share-btn:active {
+      transform: scale(0.98);
+      background: rgba(255, 209, 102, 0.18);
     }
 
-    .status-note {
-      text-align: center;
-      font-size: 13px;
-      color: #99f6e4;
-      min-height: 18px;
+    .shake {
+      animation: shakeAnim 0.72s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
-    footer {
-      font-size: 12px;
-      color: var(--text-muted);
-      opacity: 0.75;
-      text-align: center;
-      margin-top: 8px;
+    @keyframes shakeAnim {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-9px, -5px) rotate(-4deg); }
+      30% { transform: translate(9px, 4px) rotate(4deg); }
+      45% { transform: translate(-7px, 6px) rotate(-3deg); }
+      60% { transform: translate(7px, -4px) rotate(3deg); }
+      75% { transform: translate(-4px, -2px) rotate(-1.5deg); }
+      90% { transform: translate(4px, 2px) rotate(1.5deg); }
     }
   </style>
 </head>
 <body>
-  <div class="cosmos" id="cosmos">
-    <div class="nebula one"></div>
-    <div class="nebula two"></div>
-  </div>
 
   <header>
-    <h1>Оракул Судьбы</h1>
-    <p class="subtitle">Нажми на шар — один знак на сутки</p>
+    <div class="eyebrow">Космический знак</div>
+    <h1>ОРАКУЛ СУДЬБЫ</h1>
+    <p class="subtitle">Сосредоточься на вопросе и коснитесь шара — раз в сутки открывается один знак</p>
   </header>
 
-  <div class="stage">
-    <div class="aura"></div>
-    <div class="rune-ring"></div>
-    <div class="ball-container" id="ballContainer" role="button" tabindex="0" aria-label="Шар предсказаний">
-      <div class="ball" id="ball">
-        <div class="glare"></div>
+  <main class="stage">
+    <div class="ball-container" id="ball" role="button" tabindex="0" aria-label="Получить знак дня">
+      <div class="ball-aura"></div>
+      <div class="ball-sphere">
         <div class="window">
-          <span class="sigil" id="sigil">✦</span>
+          <div class="eight" id="eight">8</div>
           <div class="prediction-text" id="predictionText"></div>
         </div>
       </div>
     </div>
-  </div>
+    <div class="status-note" id="statusNote">Доступен 1 знак на ближайшие 24 часа</div>
+  </main>
 
-  <div class="controls">
-    <button class="btn-3d btn-primary-3d" id="actionBtn">Призвать знак</button>
-    <div class="status-note" id="statusNote"></div>
-    <button class="btn-3d btn-secondary-3d" id="shareBtn" style="display: none;">
-      Поделиться знаком
-    </button>
-  </div>
-
-  <footer>Возвращайся за новым знаком завтра</footer>
+  <section class="controls">
+    <button class="primary-btn" id="actionBtn">Узнать Знак Дня</button>
+    <button class="share-btn" id="shareBtn">✦ Поделиться знаком</button>
+  </section>
 
   <script>
+    const PREDICTIONS = [
+      "Сегодня удача на твоей стороне — делай первый шаг без лишних сомнений.",
+      "Ответ уже рядом: прислушайся к тихому внутреннему голосу.",
+      "Неожиданная деталь подскажет верное направление в важном деле.",
+      "Сбавь темп и дай мыслям улечься — ясность придёт сама.",
+      "Смелость сегодня ценится выше расчёта.",
+      "Твоё спокойствие станет главным преимуществом в непростой ситуации.",
+      "Хороший день, чтобы закрыть старый вопрос и освободить место новому.",
+      "Обрати внимание на знаки и совпадения вокруг — они не случайны.",
+      "Не торопи события: то, что созрело, само придёт в нужный час.",
+      "Честный разговор расставит всё по своим местам.",
+      "Сегодня стоит довериться опыту, а не сиюминутной тревоге.",
+      "Маленький аккуратный шаг сейчас сэкономит много сил завтра.",
+      "Поддержка придёт оттуда, откуда ты её меньше всего ждёшь.",
+      "Отпусти контроль над тем, что не в твоей власти.",
+      "Твоя идея сильнее, чем кажется на первый взгляд.",
+      "Сегодня лучшее время для завершения, а не для перегрузки.",
+      "Интуиция сегодня точнее любых доводов со стороны.",
+      "Сохраняй фокус на одной главной цели — остальное подождёт.",
+      "Перемены начинаются с простого решения сказать «да» или «нет».",
+      "Не трать энергию на споры — результат докажет всё сам.",
+      "Впереди открывается окно возможностей: будь готов откликнуться.",
+      "Позволь себе отдых без чувства вины — это часть пути.",
+      "То, что казалось тупиком, скоро покажет скрытый выход.",
+      "Будь внимателен к мелочам: в них прячется ключ к успеху.",
+      "Сегодня удачно сложатся договорённости, если говорить прямо.",
+      "Не сравнивай свой темп с чужим — у тебя свой ритм.",
+      "Сделай то, что давно откладывал хотя бы на пятнадцать минут.",
+      "Сегодняшний выбор заложит прочную основу на ближайшие недели.",
+      "Держи дистанцию от лишнего шума и чужих эмоций.",
+      "Твоя настойчивость вот-вот принесёт первый заметный отклик.",
+      "Иногда лучший ход — вовремя остановиться и осмотреться.",
+      "Сегодня удача любит тех, кто действует мягко, но твёрдо.",
+      "Скрытый ресурс уже есть в твоих руках — просто используй его.",
+      "Не спеши с выводами: картина прояснится к вечеру.",
+      "Твоя искренность сегодня расположит к тебе нужных людей.",
+      "Пора сменить угол зрения на задачу, которая давно стоит на месте.",
+      "День благоприятен для наведения порядка — и в делах, и в мыслях.",
+      "Не бойся попросить о помощи или подсказке, если это ускорит путь.",
+      "Сегодняшний день принесёт больше смысла, чем суеты.",
+      "Верь своим ощущениям: если внутри тесно — это не твой вариант.",
+      "Даже скромный прогресс сегодня имеет большой вес.",
+      "Откройся новому опыту без жёстких ожиданий.",
+      "Правда, сказанная вовремя, сохранит отношения и ресурсы.",
+      "Сегодня лучше опереться на факты, а не на догадки.",
+      "Твоя энергия сейчас ценна — береги её для главного.",
+      "Знак дня советует: не усложняй то, что можно решить просто.",
+      "Вдохновение придёт в движении или после смены обстановки.",
+      "Сегодня удачный момент, чтобы проверить старую гипотезу.",
+      "Позволь событиям идти своим чередом — всё складывается к лучшему.",
+      "Твоя собранность сегодня убережёт от лишней ошибки.",
+      "Не ищи подвоха там, где всё открыто и понятно.",
+      "Сегодня важен не размах, а точность каждого действия.",
+      "Оставь вчерашние обиды позади — они лишь тянут назад.",
+      "Внимательный взгляд заметит возможность, которую упустили другие.",
+      "Сегодня хороший день для тёплого слова и благодарности.",
+      "Не пытайся просчитать всё на десять шагов вперёд.",
+      "Твоя гибкость сегодня превратит препятствие в трамплин.",
+      "Прислушайся к телу: усталость — это тоже важный сигнал.",
+      "Сегодняшний шаг может показаться небольшим, но он поворотный.",
+      "Доверяй проверенным людям и не трать время на пустые обещания.",
+      "Ясный план снимет половину напряжения уже сегодня.",
+      "Иногда отказ от лишнего — самый сильный прирост.",
+      "Звёзды подсказывают: сегодня стоит быть смелее в формулировках.",
+      "Не держись за отжившее только по привычке.",
+      "Сегодня хорошо удаётся то, что делается с интересом.",
+      "Держи обещание прежде всего перед самим собой.",
+      "Ответ придёт через разговор или случайную фразу.",
+      "Не торопись отдавать окончательный ответ, если есть время подумать.",
+      "Твоя выдержка сегодня станет решающим фактором.",
+      "Сегодня полезно записать мысли — на бумаге всё станет проще.",
+      "Открой дверь новому — старое уже выполнило свою роль.",
+      "Спокойный тон сегодня откроет больше дверей, чем давление.",
+      "Проверь детали перед отправкой или подписью — это важно.",
+      "Сегодняшний день подходит для восстановления баланса.",
+      "Не недооценивай силу последовательных действий.",
+      "Если сомневаешься между двумя путями — выбери тот, где больше роста.",
+      "Твоя доброжелательность сегодня вернётся сторицей.",
+      "Оставь место для импровизации — жёсткий сценарий может помешать.",
+      "Сегодня важно вовремя сказать «достаточно».",
+      "Твой взгляд на ситуацию свежее, чем кажется.",
+      "Не позволяй чужой спешке сбивать твой собственный настрой.",
+      "Сегодня удачно пройдут переговоры, если слушать внимательнее.",
+      "Маленький порядок вокруг создаст тишину внутри.",
+      "Не жди идеального момента — начни с того, что доступно сейчас.",
+      "Сегодняшняя подсказка: меньше слов, больше дела.",
+      "Твоя интуиция предупреждает о лишнем риске — прислушайся.",
+      "Хороший день, чтобы порадовать себя без повода.",
+      "То, что сегодня кажется мелочью, завтра станет опорой.",
+      "Не бери на себя чужую ответственность, если тебя о ней не просили.",
+      "Сегодняшний день помогает увидеть суть вещей без прикрас.",
+      "Сохраняй достоинство и ровный настрой при любом повороте.",
+      "Иногда пауза — это не застой, а подготовка к рывку.",
+      "Сегодня удача откликнется на честность и ясность намерений.",
+      "Посмотри, где ты тратишь силы вхолостую, и перенаправь их.",
+      "Новый взгляд на старую задачу принесёт облегчение.",
+      "Сегодня лучше не принимать решений на эмоциях.",
+      "Твоя уверенность передаётся окружающим — веди за собой.",
+      "Впереди важный разговор — подготовь ключевые тезисы заранее.",
+      "Сегодняшний знак: доверься процессу и не подгоняй время.",
+      "Даже одна решённая задача сделает день успешным.",
+      "Обрати внимание на то, что вызывает живой отклик внутри.",
+      "Сегодня хорошо удаётся наводить мосты и договариваться.",
+      "Не пытайся угодить всем — выбери то, что важно тебе.",
+      "Тишина и одиночество на час помогут услышать себя.",
+      "Сегодняшний день открывает путь тем, кто готов учиться на ходу.",
+      "Сфокусируйся на качестве, а не на количестве.",
+      "Неожиданный поворот событий окажется на руку.",
+      "Сегодня стоит отпустить лишние переживания о будущем.",
+      "Твоя наблюдательность сегодня спасёт от лишних трат.",
+      "Будь бережен к своим границам и чужому времени.",
+      "Сегодня хороший день, чтобы завершить начатый разговор.",
+      "Вдохновение ближе, чем кажется — оглянись вокруг.",
+      "Не иди на поводу у страха — он преувеличивает угрозу.",
+      "Сегодняшний шаг укрепит твои позиции на будущее.",
+      "Простое действие сейчас лучше сложного плана на потом.",
+      "Позволь себе быть неидеальным — этого вполне достаточно.",
+      "Сегодня удача рядом с теми, кто держит слово.",
+      "Прислушайся к совету человека, которому доверяешь.",
+      "Сегодня важно не распыляться на десяток дел сразу.",
+      "Твой спокойный ум — лучший компас на сегодняшний день.",
+      "Перемены уже идут — просто заметь их первые признаки.",
+      "Сегодня отличный день, чтобы поставить точку в старой истории.",
+      "Не торопись осуждать — мотивы могут быть глубже.",
+      "Сделай глубокий вдох: ситуация поддаётся управлению.",
+      "Сегодняшний день принесёт нужную информацию в нужный момент.",
+      "Доверься своему опыту — он уже не раз выручал.",
+      "Оставь место для радости даже в самый загруженный день.",
+      "Сегодня лучше действовать шаг за шагом, без резких рывков.",
+      "Твоя честность с самим собой откроет верный выбор.",
+      "Внимательно прочти то, что написано мелким шрифтом.",
+      "Сегодняшний знак: время доверять себе и своему пути.",
+      "Хороший день для практичных решений и расчётов.",
+      "Не застревай в сомнениях — сделай пробный шаг.",
+      "Сегодня тепло и участие придут из простого общения.",
+      "Твоя внутренняя опора крепче, чем кажется в минуты усталости.",
+      "Убери лишнее — и главное станет заметным сразу.",
+      "Сегодня благоприятный день для новых знакомств и идей.",
+      "Не пытайся контролировать каждую мелочь — доверься потоку.",
+      "Сегодняшний успех начинается с ясного намерения.",
+      "Позволь себе выдохнуть — ты уже сделал немало.",
+      "Ответ кроется в простом вопросе: «Зачем мне это?».",
+      "Сегодня удача сопутствует смелым, но продуманным шагам.",
+      "Не бери близко к сердцу чужие случайные слова.",
+      "Сегодня хороший день, чтобы вернуться к забытой идее.",
+      "Спокойная решимость сегодня сильнее громких слов.",
+      "Каждая деталь сегодня складывается в единый узор.",
+      "Не бойся начать заново там, где опыт уже накоплен.",
+      "Сегодняшний день подарит чувство опоры и внутреннего равновесия.",
+      "Твой знак сегодня: верь в себя и смело двигайся дальше."
+    ];
+
     const tg = window.Telegram?.WebApp;
     if (tg) {
-      tg.expand();
       tg.ready();
+      tg.expand();
     }
 
-    const cosmos = document.getElementById('cosmos');
-    for (let i = 0; i < 48; i++) {
-      const star = document.createElement('span');
-      star.className = 'star';
-      const size = (Math.random() * 2.2 + 1).toFixed(1);
-      star.style.width = `${size}px`;
-      star.style.height = `${size}px`;
-      star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
-      star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
-      star.style.setProperty('--dur', `${(Math.random() * 4 + 2.5).toFixed(1)}s`);
-      star.style.setProperty('--max-op', `${(Math.random() * 0.6 + 0.35).toFixed(2)}`);
-      star.style.animationDelay = `${(Math.random() * 4).toFixed(1)}s`;
-      cosmos.appendChild(star);
-    }
+    const STORAGE_KEY_LAST_TS = 'orakul_ball_last_ts_v1';
+    const STORAGE_KEY_TODAY_TEXT = 'orakul_ball_today_text_v1';
+    const STORAGE_KEY_DECK = 'orakul_ball_deck_v1';
+    const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+    const BOT_URL = 'https://t.me/orakul_znak_bot';
 
-    const basePredictions = [
-      "Сегодня важнее довести одно дело до конца, чем начать три новых.",
-      "Не спеши с ответом — пауза сегодня сэкономит силы и деньги.",
-      "Обрати внимание на деталь, которую другие пропустили мимо.",
-      "День подходит для спокойного разговора без лишних эмоций.",
-      "Сначала разберись с главной задачей дня, остальное подождёт.",
-      "Полезно отсечь лишнее: задачи, обещания или суету.",
-      "Интуиция подскажет верно, но проверь цифры перед решением.",
-      "Не трать энергию на спор, который ничего не меняет.",
-      "Маленький точный шаг сегодня даст больше, чем резкий рывок.",
-      "Побереги силы к вечеру — завтра понадобится ясная голова.",
-      "Старая идея сработает, если подать её иначе.",
-      "Будь внимателен к мелочам в договорённостях и переписке.",
-      "Сегодня полезно навести порядок вокруг себя — станет легче думать.",
-      "Не ищи подвох там, где всё складывается просто и вовремя.",
-      "Сделай то, что давно откладывал из-за мелкого сомнения.",
-      "Хороший день, чтобы закрыть старый хвост и выдохнуть.",
-      "Не бери на себя чужие дедлайны, если не хватает ресурса.",
-      "Сначала посмотри на факты, потом делай выводы.",
-      "Сегодня лучше слушать внимательнее, чем говорить громче.",
-      "Простой план на бумаге спасёт от лишней суеты.",
-      "Отложи спонтанные траты хотя бы до вечера.",
-      "Опора сегодня в регулярности, а не в рывках.",
-      "Если дело буксует — смени угол атаки, а не дави сильнее.",
-      "Удели полчаса телу и отдыху без экрана перед глазами.",
-      "Честный вопрос самому себе сэкономит неделю метаний.",
-      "Сегодня выигрывает тот, кто не торопится с выводами.",
-      "Проверь настройки и мелочи заранее — это снимет напряжение.",
-      "Один ясный разговор решит то, что копилось днями.",
-      "Не распыляйся: выбери две вещи на сегодня и сделай их.",
-      "Спокойный темп сегодня приведёт к нужному результату."
-    ];
-
-    const extraAngles = [
-      "Держи фокус на одном шаге прямо сейчас.",
-      "Проверь детали перед тем, как сказать «да».",
-      "Не торопись — время сегодня работает на тебя.",
-      "Оставь запас сил на вторую половину дня.",
-      "Сначала порядок внутри дел, потом новые задачи.",
-      "Сверься с реальными сроками, а не с ожиданиями.",
-      "Меньше лишних слов — больше точных действий.",
-      "Дай ситуации дозреть, не подгоняй её насильно.",
-      "Закрой мелкий вопрос, чтобы освободить голову.",
-      "Сделай проще там, где ты сам усложнил.",
-      "Посмотри на задачу глазами человека со стороны.",
-      "Не поддавайся чужой спешке — иди своим шагом.",
-      "Перепроверь цифры и условия ещё раз.",
-      "Сделай короткую паузу, прежде чем отправлять ответ.",
-      "Выбери то, что принесёт пользу через месяц, а не через минуту.",
-      "Убери лишний шум вокруг рабочего места или телефона.",
-      "Не спорь ради самолюбия — береги нервы.",
-      "Зафиксируй договорённости коротко и понятно.",
-      "Позволь себе не знать всего сразу.",
-      "Сделай первый маленький шаг без идеальной подготовки.",
-      "Оцени, что реально в твоей зоне контроля сегодня.",
-      "Не тащи старую обиду в сегодняшний день.",
-      "Дай себе право на передышку без чувства вины.",
-      "Сначала выполни обещанное себе, потом остальным.",
-      "Будь точен в мелочах — там кроется разница.",
-      "Не мешай хорошему процессу лишними правками.",
-      "Сфокусируйся на том, что можно завершить сегодня.",
-      "Поговори прямо, без намёков и догадок.",
-      "Оставь место для манёвра, не забивай день под завязку.",
-      "Доверься опыту, который уже проверен делом.",
-      "Не ищи сложный обход, если есть прямой путь.",
-      "Отметь то, что уже получилось — это даёт опору.",
-      "Избегай лишних обещаний, которые трудно сдержать.",
-      "Посмотри, где ты тратишь внимание впустую.",
-      "Сделай паузу и вдохни глубже перед важным шагом.",
-      "Сегодня важнее точность, чем скорость.",
-      "Не принимай чужое настроение на свой счёт.",
-      "Разложи всё по полочкам — станет спокойнее.",
-      "Оставь вчерашние тревоги во вчерашнем дне.",
-      "Сделай шаг навстречу тому, что давно назрело."
-    ];
-
-    const predictions = [];
-    for (let i = 0; i < 150; i++) {
-      if (i < basePredictions.length) {
-        predictions.push(basePredictions[i]);
-      } else {
-        const base = basePredictions[i % basePredictions.length];
-        const tip = extraAngles[i % extraAngles.length];
-        predictions.push(`${base} ${tip}`);
-      }
-    }
-
-    const ballContainer = document.getElementById('ballContainer');
     const ball = document.getElementById('ball');
-    const sigil = document.getElementById('sigil');
-    const predictionText = document.getElementById('predictionText');
     const actionBtn = document.getElementById('actionBtn');
     const shareBtn = document.getElementById('shareBtn');
+    const predictionText = document.getElementById('predictionText');
+    const eight = document.getElementById('eight');
     const statusNote = document.getElementById('statusNote');
 
-    const userId = tg?.initDataUnsafe?.user?.id || 'guest_user';
+    let isAnimating = false;
 
-    function getTodayKey() {
-      return new Date().toLocaleDateString('sv');
+    function createShuffledDeck() {
+      const indices = PREDICTIONS.map((_, idx) => idx);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      return indices;
     }
 
-    function getDeckOrder() {
-      const key = `oracle_deck_${userId}`;
-      let raw = localStorage.getItem(key);
-      if (!raw) {
-        const indices = Array.from({ length: predictions.length }, (_, idx) => idx);
-        for (let i = indices.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [indices[i], indices[j]] = [indices[j], indices[i]];
+    function getNextPredictionFromDeck() {
+      let deck = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DECK);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.every((n) => Number.isInteger(n) && n >= 0 && n < PREDICTIONS.length)) {
+            deck = parsed;
+          }
         }
-        raw = JSON.stringify(indices);
-        localStorage.setItem(key, raw);
+      } catch (_) {
+        deck = [];
       }
-      return JSON.parse(raw);
+
+      if (deck.length === 0) {
+        deck = createShuffledDeck();
+      }
+
+      const nextIndex = deck.pop();
+      try {
+        localStorage.setItem(STORAGE_KEY_DECK, JSON.stringify(deck));
+      } catch (_) {}
+
+      return PREDICTIONS[nextIndex];
     }
 
-    function pickNextUniquePrediction() {
-      const deck = getDeckOrder();
-      const pointerKey = `oracle_ptr_${userId}`;
-      let ptr = parseInt(localStorage.getItem(pointerKey) || '0', 10);
-      if (Number.isNaN(ptr) || ptr >= deck.length) {
-        ptr = 0;
-      }
-      const phraseIndex = deck[ptr];
-      localStorage.setItem(pointerKey, String(ptr + 1));
-      return predictions[phraseIndex];
+    function getRemainingCooldownMs() {
+      const rawTs = localStorage.getItem(STORAGE_KEY_LAST_TS);
+      if (!rawTs) return 0;
+      const lastTs = Number(rawTs);
+      if (!Number.isFinite(lastTs) || lastTs <= 0) return 0;
+      const elapsed = Date.now() - lastTs;
+      return elapsed < ONE_DAY_MS ? ONE_DAY_MS - elapsed : 0;
     }
 
-    function renderPrediction(text, animate = true) {
-      sigil.classList.add('hidden');
+    function formatRemainingTime(ms) {
+      const totalMinutes = Math.max(1, Math.ceil(ms / 60000));
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours > 0 && minutes > 0) {
+        return `${hours} ч ${minutes} мин`;
+      }
+      if (hours > 0) {
+        return `${hours} ч`;
+      }
+      return `${minutes} мин`;
+    }
+
+    function showPredictionState(text, locked) {
+      eight.classList.add('hidden');
       predictionText.textContent = text;
-      predictionText.classList.remove('show');
+      predictionText.classList.add('visible');
+      shareBtn.style.display = 'block';
 
-      if (animate) {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            predictionText.classList.add('show');
-          });
-        });
+      if (locked) {
+        const remaining = getRemainingCooldownMs();
+        actionBtn.disabled = true;
+        actionBtn.textContent = 'Знак дня уже получен';
+        statusNote.textContent = remaining > 0
+          ? `Следующий знак откроется через ${formatRemainingTime(remaining)}`
+          : 'Доступен 1 знак на ближайшие 24 часа';
       } else {
-        predictionText.classList.add('show');
+        actionBtn.disabled = false;
+        actionBtn.textContent = 'Узнать Знак Дня';
+        statusNote.textContent = 'Доступен 1 знак на ближайшие 24 часа';
       }
     }
 
-    function setLockedState() {
-      ballContainer.classList.add('locked');
-      actionBtn.disabled = true;
-      actionBtn.textContent = "Знак уже получен";
-      statusNote.textContent = "Следующий знак откроется завтра";
-      shareBtn.style.display = "flex";
-    }
+    function syncState() {
+      const remaining = getRemainingCooldownMs();
+      const savedText = localStorage.getItem(STORAGE_KEY_TODAY_TEXT);
 
-    function setUnlockedState() {
-      ballContainer.classList.remove('locked');
-      actionBtn.disabled = false;
-      actionBtn.textContent = "Призвать знак";
-      statusNote.textContent = "";
-      shareBtn.style.display = "none";
-      predictionText.classList.remove('show');
-      predictionText.textContent = "";
-      sigil.classList.remove('hidden');
-    }
-
-    function checkDailyLimit() {
-      const lastDate = localStorage.getItem(`oracle_date_${userId}`);
-      const today = getTodayKey();
-
-      if (lastDate === today) {
-        const saved = localStorage.getItem(`oracle_text_${userId}`);
-        if (saved) {
-          renderPrediction(saved, false);
-        }
-        setLockedState();
-      } else {
-        setUnlockedState();
+      if (remaining > 0 && savedText) {
+        showPredictionState(savedText, true);
+        return true;
       }
+
+      actionBtn.disabled = isAnimating;
+      actionBtn.textContent = 'Узнать Знак Дня';
+      statusNote.textContent = 'Доступен 1 знак на ближайшие 24 часа';
+      return false;
     }
 
-    function summonPrediction() {
-      if (actionBtn.disabled) return;
+    function revealPrediction() {
+      if (isAnimating) return;
+      if (syncState()) return;
 
+      isAnimating = true;
       actionBtn.disabled = true;
-      ballContainer.classList.add('locked');
-      actionBtn.textContent = "Шар читает потоки...";
-      statusNote.textContent = "";
-      ball.classList.remove('shake');
-      void ball.offsetWidth;
+      statusNote.textContent = 'Шар настраивается на твой вопрос...';
       ball.classList.add('shake');
+
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('medium');
+      }
 
       setTimeout(() => {
         ball.classList.remove('shake');
-        const chosen = pickNextUniquePrediction();
-        renderPrediction(chosen, true);
+        const chosenText = getNextPredictionFromDeck();
+        const nowTs = Date.now();
 
-        const today = getTodayKey();
-        localStorage.setItem(`oracle_date_${userId}`, today);
-        localStorage.setItem(`oracle_text_${userId}`, chosen);
+        try {
+          localStorage.setItem(STORAGE_KEY_LAST_TS, String(nowTs));
+          localStorage.setItem(STORAGE_KEY_TODAY_TEXT, chosenText);
+        } catch (_) {}
 
-        setLockedState();
+        showPredictionState(chosenText, true);
+        isAnimating = false;
 
         if (tg?.HapticFeedback) {
           tg.HapticFeedback.notificationOccurred('success');
         }
-      }, 900);
+      }, 720);
     }
 
+    ball.addEventListener('click', revealPrediction);
+    ball.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        revealPrediction();
+      }
+    });
+    actionBtn.addEventListener('click', revealPrediction);
+
     shareBtn.addEventListener('click', () => {
-      const currentText = predictionText.textContent.trim();
+      const currentText = (predictionText.textContent || localStorage.getItem(STORAGE_KEY_TODAY_TEXT) || '').trim();
       if (!currentText) return;
-      const shareText = `✦ Знак дня от Оракула: «${currentText}»`;
-      const shareUrl = `https://t.me/share/url?url=&text=${encodeURIComponent(shareText)}`;
 
-      if (tg) {
-        tg.openTelegramLink(shareUrl);
-      } else {
-        window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      const shareMessage = `✦ Мой Знак Дня от Оракула: «${currentText}»\nУзнать свой знак: ${BOT_URL}`;
+      const fallbackUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_URL)}&text=${encodeURIComponent(`✦ Мой Знак Дня от Оракула: «${currentText}»`)}`;
+
+      if (tg && typeof tg.switchInlineQuery === 'function') {
+        try {
+          tg.switchInlineQuery(shareMessage, ['users', 'groups', 'channels']);
+          return;
+        } catch (_) {}
       }
+
+      if (tg && typeof tg.openTelegramLink === 'function') {
+        try {
+          tg.openTelegramLink(fallbackUrl);
+          return;
+        } catch (_) {}
+      }
+
+      window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
     });
 
-    ballContainer.addEventListener('click', summonPrediction);
-    ballContainer.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        summonPrediction();
-      }
-    });
-    actionBtn.addEventListener('click', summonPrediction);
-
-    checkDailyLimit();
+    syncState();
   </script>
 </body>
 </html>
