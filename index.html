@@ -662,15 +662,8 @@
       const currentText = (predictionText.textContent || localStorage.getItem(STORAGE_KEY_TODAY_TEXT) || '').trim();
       if (!currentText) return;
 
-      const shareMessage = `✦ Мой Знак Дня от Оракула: «${currentText}»\nУзнать свой знак: ${BOT_URL}`;
-      const fallbackUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_URL)}&text=${encodeURIComponent(`✦ Мой Знак Дня от Оракула: «${currentText}»`)}`;
-
-      if (tg && typeof tg.switchInlineQuery === 'function') {
-        try {
-          tg.switchInlineQuery(shareMessage, ['users', 'groups', 'channels']);
-          return;
-        } catch (_) {}
-      }
+      const shareText = `✦ Мой Знак Дня от Оракула: «${currentText}»`;
+      const fallbackUrl = `https://t.me/share/url?url=${encodeURIComponent(BOT_URL)}&text=${encodeURIComponent(shareText)}`;
 
       if (tg && typeof tg.openTelegramLink === 'function') {
         try {
